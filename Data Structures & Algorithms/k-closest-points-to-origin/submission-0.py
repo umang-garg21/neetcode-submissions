@@ -1,23 +1,26 @@
 class Solution:
     def kClosest(self, points: List[List[int]], k: int) -> List[List[int]]:
-        # brute force:sort O(nlogn) 
         
-        # Max-heap of size k: O(N), return heap
+        # streaming min-k
+        # min-heap
+        import numpy as np
+        h=[]
+        for pt in points:
+            dist= np.sqrt(pt[0]**2 + pt[1]**2)
+            print(dist)
+            h.append((dist, pt))
+            #print("h", h)
 
-        dist= [(x**2+y**2, i) for (i,[x,y]) in enumerate(points)]
-        heap = [(-d, i) for (d,i) in dist]
-        heapq.heapify(heap)
-        #print("heap", heap)
+        heapq.heapify(h)
+        #print("h", h)
 
-        while len(heap)> k:
-            heapq.heappop(heap)
-
+        cnt=0
         res=[]
-        for i in range(len(heap)):
-            neg_dist, i = heapq.heappop(heap)
-            #print("points[i]", points[i])
-            res.append(points[i])
-
-        return res
         
+        while cnt<k:
+            res.append(heapq.heappop(h)[1])
+            cnt+= 1
+    
+        return res
 
+       
