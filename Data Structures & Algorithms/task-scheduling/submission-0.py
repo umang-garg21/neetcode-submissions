@@ -1,35 +1,35 @@
 class Solution:
     def leastInterval(self, tasks: List[str], n: int) -> int:
-        # 26 possible tasks: fixed
-        # least idles when the same tasks are the farthest apart.
         
-        schedule=[]
-        # brute force: 26 counters, reset at each occurence to n.
-        # choose the character with 0 counter
+        from collections import deque, Counter
+        import heapq
 
-        # get the track of which elements are free to populate. O(n) vs O(logm)
-        # keep track of when the active_index becomes available again.
+        count = Counter(tasks)
+        heap= []
+        q= deque()
+        res=[]
+        # insert everything with frequency using max heap (implemented using min-heap)
+        for k, v in count.items():
+            heap.append((-v, k))
 
-        # maintain max-heap for popping in O(logm), queue for time when it become available.
-        counts = Counter(tasks)
-        counts=[-x for x in counts.values()]
-        heapq.heapify(counts)
-
-        time =0
-        q = deque()
-        while counts or q:
-            time+=1
-
-            if counts:
-                ele= heapq.heappop(counts)
-                ele+=1
-                if ele!=0:
-                    q.append((ele, time+n))
+        heapq.heapify(heap)
+        
+        time=0 
+        while heap or q:
             
-            if q and time==q[0][1]:
-                ele, _ = q.popleft()
-                heapq.heappush(counts, ele)
+            time+=1 
+            if heap:
+                v,k = heapq.heappop(heap)
+                res.append(k)
 
-            #print("time", time)
+                if v<-1:
+                    q.append((time+n, (v+1, k)))
+                
+            if q:
+                t, pair = q[0]
+                if t== time:
+                    _, pair= q.popleft()
+                    heapq.heappush(heap, pair)
+
+
         return time
-    
