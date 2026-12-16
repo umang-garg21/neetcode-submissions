@@ -1,54 +1,66 @@
 class MedianFinder:
 
     def __init__(self):
-        self.minheap= []
-        self.maxheap= []
-        heapq.heapify(self.minheap)
-        heapq.heapify(self.maxheap)
+        self.arr= []
+        self.left= [] # for left side elements.. maxheap
+        self.right= [] # for right side elements.. minheap
 
     def addNum(self, num: int) -> None:
-        # default to adding to min heap, unless size of size diff>=1
-        # maxheap stores all the smaller half of values
-        # minheap stores all the bigger half of the values
-
-        #strat: add to maxheap, swap if necessary, rebalance.
-        heapq.heappush(self.maxheap, -num)
         
+        left_max= None
+        right_min= None
 
-        if self.minheap and self.maxheap:
-            max_in_maxheap = -self.maxheap[0]
-            min_in_minheap = self.minheap[0]
-            
-            if max_in_maxheap> min_in_minheap:
-                heapq.heappop(self.minheap)
-                heapq.heappop(self.maxheap)
-                heapq.heappush(self.minheap, max_in_maxheap)
-                heapq.heappush(self.maxheap, -min_in_minheap)   
-        
-        l1, l2= len(self.maxheap), len(self.minheap)
-        len_diff = l1 -l2
-        if len_diff> 1:
-            ele= -heapq.heappop(self.maxheap)
-            heapq.heappush(self.minheap, ele)
-        elif len_diff< -1:
-            ele= heapq.heappop(self.minheap)
-            heapq.heappush(self.maxheap, -1*ele)
+        self.arr.append(num)
+
+        #print("self.left before ", self.left)
+        #print("self.right before", self.right)
+        if len(self.left) <= len(self.right):
+            # push to left heap
+            heapq.heappush(self.left, -num)
+
+            # check the condition
+            if self.right and (-1*self.left[0] > self.right[0]):
+                left_max= -heapq.heappop(self.left)
+                heapq.heappush(self.right, left_max)
+                
+                if len(self.left) < len(self.right)-1:
+                    right_min= heapq.heappop(self.right)
+                    heapq.heappush(self.left, -right_min)
+
+        else:
+            heapq.heappush(self.right, num)
+
+            # check the condition
+            if self.left and -1*self.left[0] > self.right[0]:
+                
+                #swap
+                left_max= -heapq.heappop(self.left)
+                right_min= heapq.heappop(self.right)
+                heapq.heappush(self.right, left_max)
+                heapq.heappush(self.left, -right_min)
+                
+        #print("self.left after", self.left)
+        #print("self.right after", self.right)
 
     def findMedian(self) -> float:
-        l1, l2= len(self.maxheap), len(self.minheap)
-        len_diff = l1 -l2
 
-        if len_diff==0:
-            median= (self.minheap[0]-self.maxheap[0])/2
-        elif len_diff==1:
-            median= -self.maxheap[0]
-        else: median = self.minheap[0]
+        if len(self.arr)==0:
+            res= None
 
-        return median
+        if len(self.left)==len(self.right):
+            left_max = -self.left[0]
+            right_min= self.right[0]
+
+            res= (left_max + right_min)/2
+
+        elif len(self.left)> len(self.right):
+            left_max = -self.left[0]
+            res= left_max
+
+        else: 
+            right_min= self.right[0]
+            res= right_min
         
-
-
-
-        
-        
-        
+        return res
+            
+    
